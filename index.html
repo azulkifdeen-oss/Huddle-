@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hangouts</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f9d58;--gd:#0b8043;--bg:#fff;--bg2:#f1f3f4;--tx:#202124;--tx2:#5f6368;--ln:#e0e0e0;--mine:#d7f0e0}
+@media (prefers-color-scheme:dark){:root{--bg:#202124;--bg2:#303134;--tx:#e8eaed;--tx2:#9aa0a6;--ln:#3c4043;--mine:#1e4d33}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font:inherit;color:inherit}
+#app{display:grid;grid-template-columns:320px 1fr;height:100%;padding-top:env(safe-area-inset-top,0)}
+.side{border-right:1px solid var(--ln);display:flex;flex-direction:column;min-height:0;position:relative}
+.top{background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.logo{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--g);display:grid;place-items:center;font-weight:700;font-size:20px;line-height:1}
+.top h1{font-size:20px;font-weight:500;margin:0;flex:1}
+.top button{color:#fff;font-size:13px;opacity:.9}
+.fab{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0));width:56px;height:56px;border-radius:50%;background:var(--g);color:#fff;font-size:32px;line-height:1;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:2}
+.list{overflow:auto;flex:1}
+.side .list{padding-bottom:90px}
+.item{display:flex;gap:12px;align-items:center;padding:12px 16px;width:100%;text-align:left;border-bottom:1px solid var(--ln)}
+.item:hover,.item.on{background:var(--bg2)}
+.av{width:40px;height:40px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:500;flex:none}
+.item .t{flex:1;min-width:0}
+.item b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.item small{color:var(--tx2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.item .when{font-size:11px;color:var(--tx2);align-self:flex-start;margin-top:4px}
+.main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.hd{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--ln);min-height:56px}
+.hd .av{width:34px;height:34px;font-size:14px}
+.hd b{font-size:16px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{display:none;font-size:22px;color:var(--tx2)}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+.row.me{flex-direction:row-reverse}
+.row .av{width:28px;height:28px;font-size:12px}
+.bub{background:var(--bg2);padding:8px 12px;border-radius:18px;max-width:75%;overflow-wrap:anywhere;white-space:pre-wrap;position:relative}
+.me .bub{background:var(--mine)}
+.who{font-size:12px;color:var(--tx2);margin:6px 0 0 36px}
+.tm{font-size:11px;color:var(--tx2);align-self:flex-end}
+.del{font-size:11px;color:var(--tx2);opacity:0}
+.row:hover .del{opacity:1}
+.empty{margin:auto;color:var(--tx2);text-align:center;padding:24px}
+.bar{display:flex;gap:8px;padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0));border-top:1px solid var(--ln)}
+.bar input{flex:1;border:0;background:var(--bg2);border-radius:24px;padding:10px 16px;outline:0}
+.send{width:40px;height:40px;border-radius:50%;background:var(--g);color:#fff;font-size:18px}
+.send:disabled{opacity:.4}
+.login{position:fixed;inset:0;background:var(--g);display:grid;place-items:center;padding:20px;z-index:20;overflow:auto}
+.card{background:var(--bg);border-radius:8px;padding:28px 24px;text-align:center;max-width:340px;width:100%}
+.card .logo{background:var(--g);color:#fff;width:64px;height:64px;font-size:44px;margin:0 auto 12px}
+.card h2{font-weight:400;margin:0 0 16px}
+.card input{display:block;width:100%;padding:12px;margin-top:10px;border:1px solid var(--ln);border-radius:4px;background:var(--bg);outline:0}
+.card input:focus{border-color:var(--g)}
+.card button{display:block;width:100%;padding:12px;border-radius:4px;margin-top:10px;font-weight:500}
+.or{color:var(--tx2);font-size:12px;margin-top:14px}
+.p{background:var(--g);color:#fff}
+.s{border:1px solid var(--ln)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:10;padding:16px}
+.modal.on{display:grid}
+.dlg{background:var(--bg);border-radius:8px;width:100%;max-width:380px;max-height:80%;display:flex;flex-direction:column}
+.dlg h3{margin:0;padding:16px;font-weight:500;font-size:16px}
+.dlg input[type=search]{margin:0 16px 8px;padding:10px 12px;border:1px solid var(--ln);border-radius:4px;background:var(--bg)}
+.dlg .list{min-height:120px;padding-bottom:0}
+.dlg label{display:flex;gap:12px;align-items:center;padding:8px 16px;cursor:pointer}
+.act{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px}
+.act button{padding:8px 16px;border-radius:4px;font-weight:500}
+@media (max-width:700px){
+ #app{grid-template-columns:1fr}
+ .main{display:none}
+ body.chatting .side{display:none}
+ body.chatting .main{display:flex}
+ .back{display:block}
+}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="card">
+    <div class="logo">“</div>
+    <h2>Hangouts</h2>
+    <input id="lName" placeholder="Name (for new accounts)" autocomplete="name">
+    <input id="lEmail" type="email" placeholder="Email" autocomplete="email">
+    <input id="lPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+    <button class="p" id="siBtn">Sign in</button>
+    <button class="s" id="suBtn">Create account</button>
+    <div class="or">or</div>
+    <button class="s" id="gBtn">Sign in with Google</button>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="side">
+    <div class="top"><div class="logo">“</div><h1>Hangouts</h1><button id="out">Sign out</button></div>
+    <div class="list" id="chatList"></div>
+    <button class="fab" id="newBtn" aria-label="New conversation">+</button>
+  </aside>
+  <section class="main">
+    <div class="hd"><button class="back" id="back">←</button><span id="hdAv"></span><b id="title">Select a conversation</b></div>
+    <div class="msgs" id="msgs"><div class="empty">Pick a conversation to start chatting</div></div>
+    <div class="bar">
+      <input id="inp" placeholder="Send a message" autocomplete="off" disabled>
+      <button class="send" id="sendBtn" disabled aria-label="Send">➤</button>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal">
+  <div class="dlg">
+    <h3>New conversation</h3>
+    <input type="search" id="q" placeholder="Search people">
+    <div class="list" id="people"></div>
+    <div class="act"><button id="cancel">Cancel</button><button class="p" id="start" style="background:var(--g);color:#fff">Start</button></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAscrih1cUFlUYMNonXdbWL5S4jfpLuPK8",
+  authDomain: "huddle-d79ed.firebaseapp.com",
+  projectId: "huddle-d79ed",
+  storageBucket: "huddle-d79ed.firebasestorage.app",
+  messagingSenderId: "283777646025",
+  appId: "1:283777646025:web:9227c0d73db0c9ebc0fc18",
+  measurementId: "G-TGLEX2H0XP"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.firestore();
+const $ = id => document.getElementById(id);
+
+let me = null, chats = [], cur = null, unsubMsgs = null, unsubChats = null, people = [], pendingName = null;
+
+const colors = ["#e53935","#8e24aa","#3949ab","#039be5","#00897b","#7cb342","#f4511e","#6d4c41"];
+const colorOf = s => colors[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
+function avatar(name, key, cls) {
+  const d = document.createElement("div");
+  d.className = "av" + (cls ? " " + cls : "");
+  d.style.background = colorOf(key || name);
+  d.textContent = (name || "?").trim().charAt(0).toUpperCase();
+  return d;
+}
+function fmtWhen(t) {
+  if (!t) return "";
+  const d = new Date(t), now = new Date();
+  if (d.toDateString() === now.toDateString())
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+
+// ---------- Auth ----------
+$("gBtn").onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert(e.message));
+$("out").onclick = () => auth.signOut();
+
+$("siBtn").onclick = () => {
+  const email = $("lEmail").value.trim(), pass = $("lPass").value;
+  if (!email || !pass) return alert("Enter your email and password");
+  auth.signInWithEmailAndPassword(email, pass).catch(e => alert(e.message));
+};
+$("suBtn").onclick = async () => {
+  const email = $("lEmail").value.trim(), pass = $("lPass").value;
+  const name = $("lName").value.trim().slice(0, 40);
+  if (!name) return alert("Enter your name first");
+  if (!email || !pass) return alert("Enter your email and a password");
+  pendingName = name;
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    await cred.user.updateProfile({ displayName: name });
+  } catch (e) { pendingName = null; alert(e.message); }
+};
+
+auth.onAuthStateChanged(async u => {
+  if (unsubChats) unsubChats();
+  if (unsubMsgs) unsubMsgs();
+  cur = null;
+  document.body.classList.remove("chatting");
+  if (!u) { me = null; $("login").style.display = "grid"; return; }
+  let name = u.displayName || pendingName;
+  if (!name) {
+    name = (prompt("Your name?") || "User").trim().slice(0, 40) || "User";
+  }
+  if (!u.displayName) { try { await u.updateProfile({ displayName: name }); } catch (e) {} }
+  pendingName = null;
+  me = { uid: u.uid, name };
+  $("login").style.display = "none";
+  db.collection("users").doc(me.uid).set({ name, uid: me.uid, seen: Date.now() }, { merge: true }).catch(console.error);
+  unsubChats = db.collection("chats").where("members", "array-contains", me.uid)
+    .onSnapshot(s => { chats = s.docs.map(d => ({ id: d.id, ...d.data() })); renderList(); }, console.error);
+  renderList();
+});
+
+// ---------- Conversation list ----------
+function chatTitle(c) {
+  if (c.title) return c.title;
+  const names = Object.entries(c.names || {}).filter(([k]) => k !== me.uid).map(([, v]) => v);
+  return names.join(", ") || "Conversation";
+}
+function renderList() {
+  const el = $("chatList");
+  el.innerHTML = "";
+  if (!chats.length) {
+    el.innerHTML = '<div class="empty">No conversations yet.<br>Tap + to start one.</div>';
+    return;
+  }
+  chats.slice().sort((a, b) => (b.lastT || 0) - (a.lastT || 0)).forEach(c => {
+    const i = { id: c.id, title: chatTitle(c), sub: c.last || "No messages yet", when: fmtWhen(c.last ? c.lastT : 0) };
+    const b = document.createElement("button");
+    b.className = "item" + (cur && cur.id === i.id ? " on" : "");
+    b.appendChild(avatar(i.title, i.id));
+    const t = document.createElement("div");
+    t.className = "t";
+    const n = document.createElement("b"); n.textContent = i.title;
+    const s = document.createElement("small"); s.textContent = i.sub;
+    t.append(n, s);
+    b.appendChild(t);
+    const w = document.createElement("span"); w.className = "when"; w.textContent = i.when;
+    b.appendChild(w);
+    b.onclick = () => openConv(i);
+    el.appendChild(b);
+  });
+}
+
+// ---------- Messages ----------
+function msgRef() {
+  return db.collection("chats").doc(cur.id).collection("messages");
+}
+function openConv(c) {
+  cur = c;
+  document.body.classList.add("chatting");
+  $("title").textContent = c.title;
+  $("hdAv").innerHTML = "";
+  $("hdAv").appendChild(avatar(c.title, c.id));
+  $("inp").disabled = false; $("sendBtn").disabled = false;
+  renderList();
+  if (unsubMsgs) unsubMsgs();
+  const box = $("msgs");
+  box.innerHTML = "";
+  unsubMsgs = msgRef().orderBy("t").limitToLast(200).onSnapshot(s => {
+    box.innerHTML = "";
+    if (s.empty) { box.innerHTML = '<div class="empty">No messages yet. Say hi!</div>'; return; }
+    const isGroup = (chats.find(x => x.id === c.id) || {}).group;
+    let last = null;
+    s.docs.forEach(d => {
+      const m = d.data(), mine = m.uid === me.uid;
+      if (!mine && last !== m.uid && isGroup) {
+        const w = document.createElement("div"); w.className = "who"; w.textContent = m.n; box.appendChild(w);
+      }
+      const r = document.createElement("div"); r.className = "row" + (mine ? " me" : "");
+      if (!mine) r.appendChild(avatar(m.n, m.uid, ""));
+      const b = document.createElement("div"); b.className = "bub"; b.textContent = m.x;
+      r.appendChild(b);
+      const tm = document.createElement("span"); tm.className = "tm";
+      tm.textContent = new Date(m.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      r.appendChild(tm);
+      if (mine) {
+        const x = document.createElement("button"); x.className = "del"; x.textContent = "Delete";
+        x.onclick = () => d.ref.delete().catch(e => alert(e.message));
+        r.appendChild(x);
+      }
+      box.appendChild(r);
+      last = m.uid;
+    });
+    box.scrollTop = box.scrollHeight;
+  }, e => { box.innerHTML = '<div class="empty">Cannot load messages</div>'; console.error(e); });
+}
+async function send() {
+  const x = $("inp").value.trim();
+  if (!x || !cur) return;
+  $("inp").value = "";
+  const t = Date.now();
+  try {
+    await msgRef().add({ n: me.name, uid: me.uid, x: x.slice(0, 4096), t });
+    await db.collection("chats").doc(cur.id).update({ last: x.slice(0, 60), lastT: t, lastBy: me.uid });
+  } catch (e) { alert(e.message); }
+}
+$("sendBtn").onclick = send;
+$("inp").onkeydown = e => { if (e.key === "Enter") send(); };
+$("back").onclick = () => { document.body.classList.remove("chatting"); cur = null; renderList(); };
+
+// ---------- New conversation ----------
+$("newBtn").onclick = async () => {
+  $("modal").classList.add("on");
+  $("q").value = "";
+  const s = await db.collection("users").get();
+  people = s.docs.map(d => d.data()).filter(u => u.uid !== me.uid);
+  renderPeople();
+};
+$("cancel").onclick = () => $("modal").classList.remove("on");
+$("q").oninput = renderPeople;
+function renderPeople() {
+  const q = $("q").value.toLowerCase(), el = $("people");
+  const checked = new Set([...el.querySelectorAll("input:checked")].map(i => i.value));
+  el.innerHTML = "";
+  people.filter(u => (u.name || "").toLowerCase().includes(q)).forEach(u => {
+    const l = document.createElement("label");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = u.uid; cb.checked = checked.has(u.uid);
+    const n = document.createElement("span"); n.textContent = u.name || "Unknown";
+    l.append(cb, avatar(u.name, u.uid), n);
+    el.appendChild(l);
+  });
+}
+$("start").onclick = async () => {
+  const ids = [...$("people").querySelectorAll("input:checked")].map(i => i.value);
+  if (!ids.length) return;
+  const picked = people.filter(u => ids.includes(u.uid));
+  const names = { [me.uid]: me.name };
+  picked.forEach(u => names[u.uid] = u.name);
+  try {
+    if (ids.length === 1) {
+      const ex = chats.find(c => !c.group && c.members.length === 2 && c.members.includes(ids[0]));
+      if (ex) { $("modal").classList.remove("on"); return openConv({ id: ex.id, title: chatTitle(ex) }); }
+      const ref = await db.collection("chats").add({ members: [me.uid, ids[0]], names, group: false, last: "", lastT: Date.now() });
+      openConv({ id: ref.id, title: picked[0].name });
+    } else {
+      const title = picked.map(u => u.name).slice(0, 3).join(", ");
+      const ref = await db.collection("chats").add({ members: [me.uid, ...ids], names, group: true, adminUid: me.uid, title, last: "", lastT: Date.now() });
+      openConv({ id: ref.id, title });
+    }
+    $("modal").classList.remove("on");
+  } catch (e) { alert("Could not start conversation: " + e.message); }
+};
+</script>
+</body>
+</html>
